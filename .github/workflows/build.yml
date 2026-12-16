@@ -49,13 +49,16 @@ jobs:
           New-Item -ItemType Directory $dir | Out-Null
           Set-Content "$dir\a.svg" '<svg><path fill="#4CC2FF"/></svg>'
           # Same starting point as a real icon folder: TrustedInstaller owns it, everyone else can only read.
-          icacls $dir /inheritance:r /grant 'NT SERVICE\TrustedInstaller:F' '*S-1-5-32-545:RX' '*S-1-5-32-544:RX' | Out-Null
-          icacls $dir /setowner 'NT SERVICE\TrustedInstaller' | Out-Null
+          icacls $dir /setowner 'NT SERVICE\TrustedInstaller'
+          if ($LASTEXITCODE) { throw "Test setup: setting the owner failed with code $LASTEXITCODE" }
+          icacls $dir /inheritance:r /grant 'NT SERVICE\TrustedInstaller:F' '*S-1-5-32-545:RX' '*S-1-5-32-544:RX'
+          if ($LASTEXITCODE) { throw "Test setup: setting permissions failed with code $LASTEXITCODE" }
 
           $guest = 'S-1-5-32-546'
           $grant = Start-Process out/GlyphHue/GlyphHue.exe "--grant-access $guest" -PassThru -Wait
           $acl = (Get-Acl $dir).Sddl
           if ($grant.ExitCode -or $acl -notmatch ';;;BG\)') { throw "Granting access failed with code $($grant.ExitCode): $acl" }
+          "::notice::Access granted: $acl"
 
           $app = Start-Process out/GlyphHue/GlyphHue.exe -PassThru
           Start-Sleep 15
@@ -64,6 +67,7 @@ jobs:
             throw "The app exited at startup with code $($app.ExitCode): $why"
           }
           Stop-Process $app
+          "::notice::The app started and kept running"
 
       - name: Release
         if: github.ref_type == 'tag'
