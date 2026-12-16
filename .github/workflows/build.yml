@@ -40,6 +40,7 @@ jobs:
 
       - name: Check that the app starts and can be granted access
         run: |
+          trap { "::error::line $($_.InvocationInfo.ScriptLineNumber): $_"; exit 1 }
           # This machine is thrown away, so a stand-in icon folder can go into SystemApps.
           $apps = "$env:windir\SystemApps"
           takeown /A /F $apps | Out-Null
@@ -54,12 +55,14 @@ jobs:
           $guest = 'S-1-5-32-546'
           $grant = Start-Process out/GlyphHue/GlyphHue.exe "--grant-access $guest" -PassThru -Wait
           $acl = (Get-Acl $dir).Sddl
-          "grant exit code: $($grant.ExitCode), permissions: $acl"
-          if ($grant.ExitCode -or $acl -notmatch ';;;BG\)') { throw 'Granting access failed' }
+          if ($grant.ExitCode -or $acl -notmatch ';;;BG\)') { throw "Granting access failed with code $($grant.ExitCode): $acl" }
 
           $app = Start-Process out/GlyphHue/GlyphHue.exe -PassThru
           Start-Sleep 15
-          if ($app.HasExited) { throw "The app exited at startup with code $($app.ExitCode)" }
+          if ($app.HasExited) {
+            $why = Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Level = 2 } -MaxEvents 3 | ForEach-Object { $_.Message -replace '\s+', ' ' }
+            throw "The app exited at startup with code $($app.ExitCode): $why"
+          }
           Stop-Process $app
 
       - name: Release
