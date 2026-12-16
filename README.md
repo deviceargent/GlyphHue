@@ -18,17 +18,15 @@ It builds on the ideas and work of **[krlvm](https://github.com/krlvm)**, the au
 
 ## Install
 
-You need Windows 11 (x64) and the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). There is no prebuilt download yet.
+You need Windows 11 (x64).
 
-```powershell
-git clone https://github.com/pietruh00s/GlyphHue.git
-cd GlyphHue
-.\install.ps1
-```
+1. Download `GlyphHue-win-x64.zip` from the [latest release](https://github.com/pietruh00s/GlyphHue/releases/latest) and extract it to a folder you want to keep, such as `%LOCALAPPDATA%\Programs`.
+2. Run `GlyphHue.exe`.
+3. Switch on **Start with Windows** to keep the colors after a restart.
 
-The script builds the app, installs it for your account in `%LOCALAPPDATA%\Programs\GlyphHue`, adds a Start menu shortcut, turns on autostart and opens the window. Run it again to update.
+The app isn't code-signed, so Windows SmartScreen may warn you the first time. Select **More info**, then **Run anyway**.
 
-If PowerShell refuses to run scripts, use `powershell -ExecutionPolicy Bypass -File .\install.ps1`.
+To update, select **Quit** in GlyphHue and replace the folder with the new version.
 
 > [!IMPORTANT]
 > If you have used AccentColorizer-E11, quit it and run `AccentColorizer-E11.exe -Revert` first. Otherwise GlyphHue saves the already recolored icons as the originals.
@@ -55,10 +53,22 @@ Windows protects the folder that holds the File Explorer icons. If GlyphHue can'
 
 1. Switch off **File Explorer icons** and **Start with Windows**, and wait for the message that the icons have their original colors.
 2. Select **Quit**.
-3. Delete `%LOCALAPPDATA%\Programs\GlyphHue`, `%LOCALAPPDATA%\GlyphHue` and the Start menu shortcut.
+3. Delete the folder with the app, `%LOCALAPPDATA%\GlyphHue` and the Start menu shortcut if you have one.
 4. Sign out and back in to reset the classic controls.
 
 ## Development
+
+With the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0), you can build and install GlyphHue from source:
+
+```powershell
+git clone https://github.com/pietruh00s/GlyphHue.git
+cd GlyphHue
+.\install.ps1
+```
+
+The script installs to `%LOCALAPPDATA%\Programs\GlyphHue`, adds a Start menu shortcut, turns on autostart and opens the window. If PowerShell refuses to run scripts, use `powershell -ExecutionPolicy Bypass -File .\install.ps1`.
+
+Run the tests with:
 
 ```powershell
 dotnet run --project tests

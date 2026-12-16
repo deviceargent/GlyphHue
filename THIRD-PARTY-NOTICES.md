@@ -1,5 +1,7 @@
 # Third-party notices
 
+The release ZIP also contains the .NET runtime and the Windows App SDK by Microsoft. Their licenses are in its `licenses` folder.
+
 ## AccentColorizer
 
 `GlyphHue/ClassicColorizer.cs` is a C# port of code from [AccentColorizer](https://github.com/krlvm/AccentColorizer) by krlvm, used under this license:

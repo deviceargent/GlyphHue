@@ -1,6 +1,8 @@
 // Works on throwaway copies only. Run: dotnet run --project tests
+using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.InteropServices;
+using System.Security.Principal;
 using GlyphHue;
 
 var root = Directory.CreateTempSubdirectory("glyphhue-test").FullName;
@@ -40,6 +42,14 @@ try
         Check(glyphs.Apply("#C239B3", "#E183D9") is { Changed: 1, Failed: 1 }, "a blocked file is reported, the rest continue");
     Check(Directory.GetFiles(apps, "*.glyphhue", SearchOption.AllDirectories).Length == 0, "no temp files left");
 
+    // The state GrantAccess leaves behind: the user may replace files in the folder, but not write to them.
+    var sid = WindowsIdentity.GetCurrent().User!.Value;
+    Icacls(dark, "/inheritance:r", "/grant:r", $"*{sid}:RX");
+    Icacls(Theme("theme-dark"), "/inheritance:r", "/grant:r", $"*{sid}:(M,DC)");
+    var writable = true;
+    try { File.OpenWrite(dark).Dispose(); } catch (UnauthorizedAccessException) { writable = false; }
+    Check(!writable && glyphs.Apply("#CA5010", "#F7894A").Failed == 0 && File.ReadAllText(dark).Contains("#F7894A"), "folder permission is enough to recolor a read-only icon");
+
     Check(ClassicColorizer.WithHue(0, 120, 212, ClassicColorizer.Hue(0, 120, 212)) == (0, 120, 212), "own hue keeps the color");
     Check(ClassicColorizer.WithHue(0, 0, 255, 0) == (255, 0, 0), "blue to red");
     Check(ClassicColorizer.WithHue(90, 90, 90, 300) == (90, 90, 90), "gray stays gray");
@@ -53,6 +63,8 @@ try
     Console.WriteLine("OK");
 }
 finally { Directory.Delete(root, true); }
+
+static void Icacls(params string[] args) => Process.Start(new ProcessStartInfo("icacls.exe", args) { RedirectStandardOutput = true })!.WaitForExit();
 
 static void Check(bool ok, string what) => Console.WriteLine(ok ? $"pass: {what}" : throw new Exception($"FAIL: {what}"));
 
