@@ -16,6 +16,10 @@ It builds on the ideas and work of **[krlvm](https://github.com/krlvm)**, the au
 - **Starts with Windows** and stays in the background. Open GlyphHue again to bring its window back.
 - **7 languages**: English, Polish, German, French, Spanish, Portuguese and Simplified Chinese. It follows your Windows language unless you pick one.
 
+![GlyphHue next to the same File Explorer window with blue, green, orange and pink command bar icons](docs/colors.png)
+
+![The File Explorer right-click menu with blue, green, yellow and pink icons](docs/menus.png)
+
 ## Install
 
 You need Windows 11 (x64).
