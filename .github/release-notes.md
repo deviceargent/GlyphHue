@@ -1,4 +1,12 @@
-First release. GlyphHue applies your Windows accent color to File Explorer icons and classic Windows controls.
+GlyphHue applies your accent color to File Explorer icons and classic Windows controls.
+
+## What's new in this fork (based on upstream v1.0.0)
+
+- **Custom accent color**: select **Choose color…** next to the accent color to pick any color from the built-in color picker. GlyphHue applies it to the File Explorer icons and classic controls right away.
+- The dark-theme icons get a derived light tint of the chosen color, similar to Windows' own light accent.
+- Select **Use Windows color** in the picker to go back to following the Windows accent.
+- The chosen color is stored in `HKCU\Software\GlyphHue\CustomAccent`.
+- New texts translated in all 7 languages.
 
 ## Install
 
