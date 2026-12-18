@@ -38,6 +38,17 @@ try
     glyphs.Revert();
     Check(File.ReadAllText(light) == lightSvg && File.ReadAllText(dark) == updated, "revert restores the exact originals");
 
+    // A user-chosen accent color, independent of the Windows accent.
+    Check(AccentColor.TryParse("#C239B3", out var cr, out var cg, out var cb) && (cr, cg, cb) == (0xC2, 0x39, 0xB3), "custom hex parses");
+    Check(!AccentColor.TryParse("C239B3", out _, out _, out _) && !AccentColor.TryParse("#C239B", out _, out _, out _) && !AccentColor.TryParse(null, out _, out _, out _), "invalid custom hex is rejected");
+    Check(AccentColor.Hex(0xC2, 0x39, 0xB3) == "#C239B3", "hex formats uppercase");
+    Check(AccentColor.LightVariant(0, 120, 212) == "#4CB1FF", "light variant approximates Windows AccentLight2");
+    Check(AccentColor.LightVariant(90, 90, 90) == "#9C9C9C", "gray light variant stays gray");
+    var customLight = AccentColor.LightVariant(0x12, 0x34, 0x56);
+    Check(glyphs.Apply("#123456", customLight) is { Total: 2, Changed: 2, Failed: 0 } && File.ReadAllText(light).Contains("#123456") && File.ReadAllText(dark).Contains(customLight), "custom accent recolors both themes");
+    glyphs.Revert();
+    Check(File.ReadAllText(light) == lightSvg && File.ReadAllText(dark) == updated, "revert after custom accent restores the exact originals");
+
     using (File.Open(dark, FileMode.Open, FileAccess.Read, FileShare.Read))
         Check(glyphs.Apply("#C239B3", "#E183D9") is { Changed: 1, Failed: 1 }, "a blocked file is reported, the rest continue");
     Check(Directory.GetFiles(apps, "*.glyphhue", SearchOption.AllDirectories).Length == 0, "no temp files left");

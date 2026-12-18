@@ -8,6 +8,9 @@ public sealed record Strings
     public required string Code { get; init; }
     public required string Name { get; init; }
     public required string Accent { get; init; }
+    public required string CustomAccent { get; init; }
+    public required string ChooseColor { get; init; }
+    public required string FollowWindows { get; init; }
     public required string Glyphs { get; init; }
     public required string GlyphsHint { get; init; }
     public required string Classic { get; init; }
@@ -42,6 +45,7 @@ public sealed record Strings
         {
             Code = "en", Name = "English",
             Accent = "Windows accent color",
+            CustomAccent = "Custom accent color", ChooseColor = "Choose color…", FollowWindows = "Use Windows color",
             Glyphs = "File Explorer icons",
             GlyphsHint = "Turning this off brings back the original colors.",
             Classic = "Classic Windows controls",
@@ -66,6 +70,7 @@ public sealed record Strings
         {
             Code = "pl", Name = "Polski",
             Accent = "Kolor akcentu Windows",
+            CustomAccent = "Własny kolor akcentu", ChooseColor = "Wybierz kolor…", FollowWindows = "Użyj koloru Windows",
             Glyphs = "Ikony Eksploratora plików",
             GlyphsHint = "Po wyłączeniu wracają oryginalne kolory.",
             Classic = "Klasyczne elementy Windows",
@@ -90,6 +95,7 @@ public sealed record Strings
         {
             Code = "de", Name = "Deutsch",
             Accent = "Windows-Akzentfarbe",
+            CustomAccent = "Eigene Akzentfarbe", ChooseColor = "Farbe auswählen…", FollowWindows = "Windows-Farbe verwenden",
             Glyphs = "Symbole im Datei-Explorer",
             GlyphsHint = "Beim Ausschalten kehren die Originalfarben zurück.",
             Classic = "Klassische Windows-Elemente",
@@ -114,6 +120,7 @@ public sealed record Strings
         {
             Code = "fr", Name = "Français",
             Accent = "Couleur d'accentuation de Windows",
+            CustomAccent = "Couleur d'accentuation personnalisée", ChooseColor = "Choisir une couleur…", FollowWindows = "Utiliser la couleur de Windows",
             Glyphs = "Icônes de l'Explorateur de fichiers",
             GlyphsHint = "La désactivation rétablit les couleurs d'origine.",
             Classic = "Éléments Windows classiques",
@@ -138,6 +145,7 @@ public sealed record Strings
         {
             Code = "es", Name = "Español",
             Accent = "Color de énfasis de Windows",
+            CustomAccent = "Color de énfasis personalizado", ChooseColor = "Elegir color…", FollowWindows = "Usar el color de Windows",
             Glyphs = "Iconos del Explorador de archivos",
             GlyphsHint = "Al desactivarlo vuelven los colores originales.",
             Classic = "Elementos clásicos de Windows",
@@ -162,6 +170,7 @@ public sealed record Strings
         {
             Code = "pt", Name = "Português",
             Accent = "Cor de destaque do Windows",
+            CustomAccent = "Cor de destaque personalizada", ChooseColor = "Escolher cor…", FollowWindows = "Usar a cor do Windows",
             Glyphs = "Ícones do Explorador de Arquivos",
             GlyphsHint = "Ao desativar, as cores originais voltam.",
             Classic = "Elementos clássicos do Windows",
@@ -186,6 +195,7 @@ public sealed record Strings
         {
             Code = "zh", Name = "简体中文",
             Accent = "Windows 主题色",
+            CustomAccent = "自定义主题色", ChooseColor = "选择颜色…", FollowWindows = "使用 Windows 颜色",
             Glyphs = "文件资源管理器图标",
             GlyphsHint = "关闭后恢复原始颜色。",
             Classic = "经典 Windows 控件",

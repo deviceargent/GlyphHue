@@ -19,6 +19,8 @@ public sealed partial class MainWindow : Window
     readonly Native.SubclassProc windowProc; // keeps the callback alive
     readonly nint hwnd;
     Color? lastAccent;
+    bool lastCustom;
+    bool loadingPicker, pickerOpen;
     Action showStatus = () => { };
 
     Strings T { get; set; } = Strings.Find(Settings.Language);
@@ -54,6 +56,7 @@ public sealed partial class MainWindow : Window
             Settings.Language = LanguageBox.SelectedIndex > 0 ? Strings.All[LanguageBox.SelectedIndex - 1].Code : "";
             T = Strings.Find(Settings.Language);
             Bindings.Update();
+            UpdateAccentTitle();
             showStatus();
         };
 
@@ -98,19 +101,22 @@ public sealed partial class MainWindow : Window
         await gate.WaitAsync();
         try
         {
-            var accent = uiSettings.GetColorValue(UIColorType.Accent);
-            var light2 = uiSettings.GetColorValue(UIColorType.AccentLight2);
-            if (accent == lastAccent) return;
+            var custom = AccentColor.TryParse(Settings.CustomAccent, out var r, out var g, out var b);
+            var accent = custom ? Color.FromArgb(255, r, g, b) : uiSettings.GetColorValue(UIColorType.Accent);
+            var light2 = custom ? AccentColor.LightVariant(r, g, b) : Hex(uiSettings.GetColorValue(UIColorType.AccentLight2));
+            if (accent == lastAccent && custom == lastCustom) return;
             lastAccent = accent;
+            lastCustom = custom;
 
             Swatch.Background = new SolidColorBrush(accent);
+            AccentTitle.Text = custom ? T.CustomAccent : T.Accent;
             AccentText.Text = Hex(accent);
 
             bool useGlyphs = Settings.Glyphs, classic = Settings.Classic, progress = Settings.ProgressBars;
             var result = await Task.Run(() =>
             {
                 if (classic) ClassicColorizer.Apply(accent.R, accent.G, accent.B, progress);
-                return useGlyphs ? glyphs.Apply(Hex(accent), Hex(light2)) : glyphs.Revert();
+                return useGlyphs ? glyphs.Apply(Hex(accent), light2) : glyphs.Revert();
             });
             showStatus = () => ShowResult(result, useGlyphs);
         }
@@ -139,6 +145,40 @@ public sealed partial class MainWindow : Window
         Status.Title = title;
         Status.Message = message;
         GrantButton.Visibility = grant ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    void UpdateAccentTitle() =>
+        AccentTitle.Text = AccentColor.TryParse(Settings.CustomAccent, out _, out _, out _) ? T.CustomAccent : T.Accent;
+
+    void OnColorFlyoutOpening(object sender, object e)
+    {
+        loadingPicker = true;
+        AccentPicker.Color = AccentColor.TryParse(Settings.CustomAccent, out var r, out var g, out var b)
+            ? Color.FromArgb(255, r, g, b)
+            : uiSettings.GetColorValue(UIColorType.Accent);
+        // The picker may raise ColorChanged while or just after its color is set; ignore those.
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            loadingPicker = false;
+            pickerOpen = true;
+        });
+    }
+
+    void OnColorFlyoutClosed(object sender, object e) => pickerOpen = false;
+
+    void OnPickerColorChanged(ColorPicker sender, ColorChangedEventArgs args)
+    {
+        // The picker also raises ColorChanged when it first loads, before anyone picks a color.
+        if (loadingPicker || !pickerOpen) return;
+        Settings.CustomAccent = Hex(args.NewColor);
+        Reapply();
+    }
+
+    void OnFollowWindows(object sender, RoutedEventArgs e)
+    {
+        Settings.CustomAccent = "";
+        ColorFlyout.Hide();
+        Reapply();
     }
 
     void OnApply(object sender, RoutedEventArgs e) => Reapply();

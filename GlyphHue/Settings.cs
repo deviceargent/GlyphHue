@@ -11,6 +11,13 @@ static class Settings
     public static bool Classic { get => Get("Classic", true); set => Set("Classic", value); }
     public static bool ProgressBars { get => Get("ProgressBars", false); set => Set("ProgressBars", value); }
 
+    /// <summary>Empty means: follow the Windows accent color. Otherwise "#RRGGBB".</summary>
+    public static string CustomAccent
+    {
+        get => Registry.GetValue(Key, "CustomAccent", null) as string ?? "";
+        set => Registry.SetValue(Key, "CustomAccent", value);
+    }
+
     /// <summary>Empty means: follow Windows.</summary>
     public static string Language
     {

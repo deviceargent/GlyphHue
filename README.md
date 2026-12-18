@@ -10,6 +10,7 @@ It builds on the ideas and work of **[krlvm](https://github.com/krlvm)**, the au
 
 ## Features
 
+- **Custom accent color**: pick any color in the app instead of following the Windows accent, and switch back to the Windows color at any time.
 - **File Explorer icons**: recolors the command bar and menu icons. Switch it off and the original icons come back.
 - **Classic Windows controls**: recolors the buttons, fields, lists and menus of older apps, in memory only.
 - **Progress bars**: optional and off by default, because it makes errors harder to tell from normal progress.

@@ -13,12 +13,25 @@
         </TitleBar>
         <ScrollViewer Grid.Row="1">
             <StackPanel Padding="24,8,24,24" Spacing="4">
-                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16" Margin="0,0,0,16">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16" Margin="0,0,0,16">
                     <Border x:Name="Swatch" Width="48" Height="48" CornerRadius="{ThemeResource OverlayCornerRadius}" />
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                        <TextBlock Text="{x:Bind T.Accent}" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                        <TextBlock x:Name="AccentTitle" Text="{x:Bind T.Accent}" Style="{StaticResource BodyStrongTextBlockStyle}" />
                         <TextBlock x:Name="AccentText" Style="{StaticResource Hint}" IsTextSelectionEnabled="True" />
                     </StackPanel>
+                    <Button Grid.Column="2" VerticalAlignment="Center" Content="{x:Bind T.ChooseColor}"
+                            AutomationProperties.Name="{x:Bind T.ChooseColor}">
+                        <Button.Flyout>
+                            <Flyout x:Name="ColorFlyout" Placement="Bottom" Opening="OnColorFlyoutOpening" Closed="OnColorFlyoutClosed">
+                                <StackPanel Spacing="12">
+                                    <ColorPicker x:Name="AccentPicker" IsAlphaEnabled="False"
+                                                 ColorChanged="OnPickerColorChanged"
+                                                 AutomationProperties.Name="{x:Bind T.CustomAccent}" />
+                                    <Button Content="{x:Bind T.FollowWindows}" Click="OnFollowWindows" HorizontalAlignment="Right" />
+                                </StackPanel>
+                            </Flyout>
+                        </Button.Flyout>
+                    </Button>
                 </Grid>
 
                 <Grid Style="{StaticResource Card}" ColumnDefinitions="*,Auto">

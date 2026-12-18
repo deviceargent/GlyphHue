@@ -6,6 +6,6 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="..\GlyphHue\GlyphColorizer.cs;..\GlyphHue\ClassicColorizer.cs;..\GlyphHue\Native.cs;..\GlyphHue\Strings.cs" />
+    <Compile Include="..\GlyphHue\AccentColor.cs;..\GlyphHue\GlyphColorizer.cs;..\GlyphHue\ClassicColorizer.cs;..\GlyphHue\Native.cs;..\GlyphHue\Strings.cs" />
   </ItemGroup>
 </Project>
